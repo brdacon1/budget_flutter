@@ -5,11 +5,12 @@ import 'package:oflite/injection.dart';
 import 'package:oflite/modules/chat_assistant/presenter/chat_budget_picker/chat_budget_picker_view_model.dart';
 import 'package:oflite/modules/chat_assistant/presenter/chat_budget_picker/components/chat_budget_picker_header.dart';
 import 'package:oflite/modules/chat_assistant/presenter/chat_budget_picker/components/chat_budget_picker_tile.dart';
+import 'package:oflite/modules/dashboard/presenter/components/dashboard_month_filter.dart';
 import 'package:oflite/shared/common/constants/colors.dart';
 
 /// Modal (bottom sheet) para escolher um orçamento no chat.
 ///
-/// Ocupa 50% da tela; 80% enquanto a busca está em foco. Fecha devolvendo o
+/// Ocupa sempre 83% da tela, com ou sem teclado aberto. Fecha devolvendo o
 /// id do orçamento tocado, ou `null` se o usuário sair sem escolher.
 class ChatBudgetPickerView extends StatefulWidget {
   const ChatBudgetPickerView({super.key, this.initialQuery = ''});
@@ -33,13 +34,11 @@ class ChatBudgetPickerView extends StatefulWidget {
 
 class _ChatBudgetPickerViewState extends State<ChatBudgetPickerView> {
   final _vm = getIt<ChatBudgetPickerViewModel>();
-  final _searchFocus = FocusNode();
   final _scroll = ScrollController();
 
   @override
   void initState() {
     super.initState();
-    _searchFocus.addListener(() => setState(() {}));
     _scroll.addListener(_onScroll);
     _vm.init(widget.initialQuery);
   }
@@ -47,7 +46,6 @@ class _ChatBudgetPickerViewState extends State<ChatBudgetPickerView> {
   @override
   void dispose() {
     _scroll.dispose();
-    _searchFocus.dispose();
     _vm.dispose();
     super.dispose();
   }
@@ -59,35 +57,41 @@ class _ChatBudgetPickerViewState extends State<ChatBudgetPickerView> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final factor = _searchFocus.hasFocus ? 0.8 : 0.6;
-    return Padding(
-      padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        height: media.size.height * factor,
-        decoration: const BoxDecoration(
-          color: bgColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-        ),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-        child: ListenableBuilder(
-          listenable: _vm,
-          builder:
-              (context, _) => Column(
-                children: [
-                  ChatBudgetPickerHeader(
-                    searchFocus: _searchFocus,
-                    initialQuery: widget.initialQuery,
-                    status: _vm.status,
-                    onSearch: _vm.search,
-                    onStatus: _vm.selectStatus,
+    return Container(
+      height: media.size.height * 0.83,
+      decoration: const BoxDecoration(
+        color: bgColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: ListenableBuilder(
+        listenable: _vm,
+        builder:
+            (context, _) => Column(
+              children: [
+                ChatBudgetPickerHeader(
+                  initialQuery: widget.initialQuery,
+                  status: _vm.status,
+                  onSearch: _vm.search,
+                  onStatus: _vm.selectStatus,
+                ),
+                const SizedBox(height: 10),
+                DashboardMonthFilter(
+                  month: _vm.month,
+                  canGoNext: _vm.canGoNextMonth,
+                  onPrevious: _vm.previousMonth,
+                  onNext: _vm.nextMonth,
+                ),
+                const SizedBox(height: 12),
+                // O teclado encolhe só a lista; a altura do modal não muda.
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: media.viewInsets.bottom),
+                    child: _buildList(),
                   ),
-                  const SizedBox(height: 12),
-                  Expanded(child: _buildList()),
-                ],
-              ),
-        ),
+                ),
+              ],
+            ),
       ),
     );
   }

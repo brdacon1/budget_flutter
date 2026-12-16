@@ -5,7 +5,7 @@ import 'package:oflite/modules/dashboard/presenter/strings/dashboard_pt_string.d
 import 'package:oflite/modules/home/presenter/strings/home_pt_string.dart';
 import 'package:oflite/shared/common/constants/colors.dart';
 
-/// Card escuro com barras de recebido × falta receber por mês.
+/// Card com barras de recebido × falta receber por mês.
 class HomeAnalysisCard extends StatelessWidget {
   const HomeAnalysisCard({super.key, required this.items, this.fill = false});
 
@@ -23,9 +23,10 @@ class HomeAnalysisCard extends StatelessWidget {
     final top = maxY == 0 ? 1000.0 : maxY * 1.2;
     return Container(
       padding: const EdgeInsets.all(defaultPadding),
-      decoration: const BoxDecoration(
-        color: homeAnalysisCardColor,
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+      decoration: BoxDecoration(
+        color: secondaryColor,
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
+        border: Border.all(color: cardBorderColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

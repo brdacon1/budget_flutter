@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:oflite/shared/common/constants/colors.dart';
 
-/// Atalho da Home: card com ícone e rótulo escuros dentro, sobre `buttonColor`.
+/// Atalho da Home: mesmo card da visão geral, com ícone e rótulo brancos.
 class HomeQuickActionItem extends StatelessWidget {
   const HomeQuickActionItem({
     super.key,
@@ -17,11 +17,14 @@ class HomeQuickActionItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: buttonColor,
-      borderRadius: const BorderRadius.all(Radius.circular(18)),
+      color: secondaryColor,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        side: BorderSide(color: cardBorderColor),
+      ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: const BorderRadius.all(Radius.circular(18)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         child: SizedBox(
           height: 88,
           child: Padding(
@@ -29,7 +32,7 @@ class HomeQuickActionItem extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: blackColor, size: 28),
+                Icon(icon, color: whiteColor, size: 28),
                 const SizedBox(height: 6),
                 Text(
                   label,
@@ -37,7 +40,7 @@ class HomeQuickActionItem extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: blackColor,
+                    color: whiteColor,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     height: 1.2,
