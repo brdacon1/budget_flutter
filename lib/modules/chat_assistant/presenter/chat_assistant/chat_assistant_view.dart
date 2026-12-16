@@ -272,8 +272,13 @@ class _ChatAssistantViewState extends State<ChatAssistantView> {
       case ChatAssistantViewModel.openLogoEditNav:
         await _openLogoEditFlow();
       case 'open_pdf_model_select':
-        final result = await _push(const PdfModelSelectView());
-        if (mounted) await _vm.onPdfModelSelectClosed(result == true);
+        final allowed = _vm.canChoosePdfModel;
+        final result = await _push(
+          allowed ? const PdfModelSelectView() : const SubscriptionView(),
+        );
+        if (mounted) {
+          await _vm.onPdfModelSelectClosed(allowed && result == true);
+        }
     }
   }
 

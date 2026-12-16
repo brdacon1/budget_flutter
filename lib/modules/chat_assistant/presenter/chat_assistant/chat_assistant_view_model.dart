@@ -2661,6 +2661,9 @@ class ChatAssistantViewModel extends ChangeNotifier {
   /// Voltou da tela do PDF do orçamento recém-criado.
   void onBudgetPdfClosed() => getIt<BudgetRepository>().clearSelectBudget();
 
+  /// Escolher o tipo do PDF é só para assinante ou teste ativo.
+  bool get canChoosePdfModel => getIt<GetAccessStatusUseCase>().hasFullAccess;
+
   /// Voltou da seleção de modelo de PDF.
   Future<void> onPdfModelSelectClosed(bool selected) async {
     if (selected) {

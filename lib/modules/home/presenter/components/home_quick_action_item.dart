@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:oflite/shared/common/constants/colors.dart';
 
-/// Atalho da Home: mesmo card da visão geral, com ícone e rótulo brancos.
+/// Atalho da Home: mesmo card da visão geral, com ícone cinza e rótulo branco.
 class HomeQuickActionItem extends StatelessWidget {
   const HomeQuickActionItem({
     super.key,
@@ -32,7 +32,7 @@ class HomeQuickActionItem extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: whiteColor, size: 28),
+                Icon(icon, color: mutedTextColor, size: 28),
                 const SizedBox(height: 6),
                 Text(
                   label,

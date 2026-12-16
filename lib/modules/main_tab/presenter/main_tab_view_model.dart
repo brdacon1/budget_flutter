@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:oflite/modules/budget/data/model/customer_info_model.dart';
 import 'package:oflite/modules/budget/domain/repository/budget_repository.dart';
+import 'package:oflite/modules/chat_assistant/domain/usecase/check_ai_access_usecase.dart';
 import 'package:oflite/modules/comment_library/domain/usecase/check_comment_library_access_usecase.dart';
 import 'package:oflite/modules/chat_assistant/domain/usecase/receive_shared_proof_usecase.dart';
 import 'package:oflite/injection.dart';
@@ -38,6 +39,12 @@ class MainTabViewModel extends ChangeNotifier {
   bool _loadingLogo = false;
 
   bool get canUseCommentLibrary => getIt<CheckCommentLibraryAccessUsecase>()();
+
+  /// Mesma regra do comprovante recebido por compartilhamento.
+  bool get canSaveProofs => getIt<CheckAiAccessUsecase>()();
+
+  /// Escolher o tipo do PDF é só para assinante ou teste ativo.
+  bool get canChoosePdfModel => getIt<GetAccessStatusUseCase>().hasFullAccess;
 
   /// Cache para esconder atalhos que dependem de orçamento (ex.: compartilhar).
   bool _anyBudget = false;

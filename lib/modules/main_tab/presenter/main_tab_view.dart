@@ -193,6 +193,20 @@ class _MainTabView extends State<MainTabView> {
         : const SubscriptionView(),
   );
 
+  /// Sem assinatura nem teste ativo, abre a assinatura.
+  Future<void> _saveProofs() =>
+      _viewModel.canSaveProofs
+          ? _withBudget(
+            (_) => _push(const ChatAssistantView(startProof: true)),
+          )
+          : _push(const SubscriptionView());
+
+  Future<void> _openPdfType() => _push(
+    _viewModel.canChoosePdfModel
+        ? const PdfModelSelectView()
+        : const SubscriptionView(),
+  );
+
   @override
   Widget build(BuildContext context) {
     // A Home é a única tela da raiz: ela chama as demais (chat, lista de
@@ -215,13 +229,10 @@ class _MainTabView extends State<MainTabView> {
             onOpenReceipts: _openReceipts,
             onConfigurePdf:
                 () => _push(const ChatAssistantView(startPdfEdit: true)),
-            onPdfType: () => _push(const PdfModelSelectView()),
+            onPdfType: _openPdfType,
             onClientBudgets: _openClientBudgets,
             onSaveComments: _openCommentLibrary,
-            onSaveProofs:
-                () => _withBudget(
-                  (_) => _push(const ChatAssistantView(startProof: true)),
-                ),
+            onSaveProofs: _saveProofs,
             onOpenReports:
                 () => _push(const HomeSubPage(child: DashboardView())),
           ),
