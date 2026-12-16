@@ -29,6 +29,7 @@ class HomeTabletLayout extends StatelessWidget {
     required this.registerItemsIcon,
     required this.onCreateBudget,
     this.onShareBudgets,
+    this.onShareReceipt,
     required this.onOpenBudgets,
     required this.onOpenReports,
     required this.onCreateReceipt,
@@ -51,6 +52,7 @@ class HomeTabletLayout extends StatelessWidget {
   final IconData registerItemsIcon;
   final VoidCallback onCreateBudget;
   final VoidCallback? onShareBudgets;
+  final VoidCallback? onShareReceipt;
   final VoidCallback onOpenBudgets;
   final VoidCallback onOpenReports;
   final VoidCallback onCreateReceipt;
@@ -99,7 +101,6 @@ class HomeTabletLayout extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     HomeHeroCard(summary: vm.summary, month: vm.month),
-                    gap,
                     HomeQuickActions(
                       createBudgetIcon: chatIcon,
                       budgetListIcon: budgetsIcon,
@@ -107,6 +108,7 @@ class HomeTabletLayout extends StatelessWidget {
                       registerItemsIcon: registerItemsIcon,
                       onCreateBudget: onCreateBudget,
                       onShareBudgets: onShareBudgets,
+                      onShareReceipt: onShareReceipt,
                       onOpenBudgets: onOpenBudgets,
                       onOpenReports: onOpenReports,
                       onRegisterItems: onRegisterItems,

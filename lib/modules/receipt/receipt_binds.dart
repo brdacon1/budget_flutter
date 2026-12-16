@@ -1,5 +1,7 @@
 import 'package:get_it/get_it.dart';
 import 'package:oflite/modules/auth/domain/repository/user_repository.dart';
+import 'package:oflite/modules/core/convert_coin/domain/repository/convert_coin_repository.dart';
+import 'package:oflite/modules/receipt/presenter/receipt_picker/receipt_picker_view_model.dart';
 import 'package:oflite/modules/receipt/data/datasource/receipt_payment_remote_datasource.dart';
 import 'package:oflite/modules/receipt/data/datasource/receipt_remote_datasource.dart';
 import 'package:oflite/modules/budget/domain/repository/budget_repository.dart';
@@ -11,6 +13,7 @@ import 'package:oflite/modules/receipt/domain/repository/receipt_payment_reposit
 import 'package:oflite/modules/receipt/domain/repository/receipt_repository.dart';
 import 'package:oflite/modules/receipt/domain/usecase/create_receipt_for_budget_usecase.dart';
 import 'package:oflite/modules/receipt/domain/usecase/get_receipts_report_usecase.dart';
+import 'package:oflite/modules/receipt/domain/usecase/list_budget_ids_with_receipts_usecase.dart';
 import 'package:oflite/modules/receipt/domain/usecase/list_receipts_by_budget_usecase.dart';
 
 void registerReceiptDependencies(GetIt sl) {
@@ -45,6 +48,15 @@ void registerReceiptDependencies(GetIt sl) {
     () => ListReceiptsByBudgetUsecase(
       sl<ReceiptRepository>(),
       sl<ReceiptPaymentRepository>(),
+    ),
+  );
+  sl.registerLazySingleton<ListBudgetIdsWithReceiptsUsecase>(
+    () => ListBudgetIdsWithReceiptsUsecase(sl<ReceiptLedgerRepository>()),
+  );
+  sl.registerFactory<ReceiptPickerViewModel>(
+    () => ReceiptPickerViewModel(
+      sl<ListReceiptsByBudgetUsecase>(),
+      sl<ConvertCoinRepository>(),
     ),
   );
   sl.registerLazySingleton<ReceiptLedgerRepository>(

@@ -20,6 +20,11 @@ class HomeStrings {
       _isPt ? 'Criar orçamentos' : 'Create budgets';
   static String get shareBudgets =>
       _isPt ? 'Compartilhar orçamentos' : 'Share budgets';
+  static String get budgetsSection => _isPt ? 'Orçamentos' : 'Budgets';
+  static String get receiptsSection => _isPt ? 'Recibos' : 'Receipts';
+  static String get settingsSection => _isPt ? 'Configurações' : 'Settings';
+  static String get shareReceipt =>
+      _isPt ? 'Compartilhar recibo' : 'Share receipt';
   static String get createReceipts =>
       _isPt ? 'Criar recibos' : 'Create receipts';
   static String get saveProofs =>

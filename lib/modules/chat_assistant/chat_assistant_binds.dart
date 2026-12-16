@@ -71,6 +71,7 @@ import 'package:oflite/modules/pdf/domain/usecase/document/format_document_useca
 import 'package:oflite/modules/pdf/domain/usecase/document/validate_document_usecase.dart';
 import 'package:oflite/modules/receipt/domain/usecase/create_receipt_for_budget_usecase.dart';
 import 'package:oflite/modules/receipt/domain/usecase/get_receipts_report_usecase.dart';
+import 'package:oflite/modules/receipt/domain/usecase/list_budget_ids_with_receipts_usecase.dart';
 import 'package:oflite/modules/receipt/domain/usecase/list_receipts_by_budget_usecase.dart';
 
 /// Registra as dependências do módulo Chat Budget (Assistente).
@@ -308,6 +309,7 @@ void registerChatBudgetDependencies(GetIt sl) {
     () => ChatBudgetPickerViewModel(
       sl<ListBudgetsPageUsecase>(),
       sl<ConvertCoinRepository>(),
+      sl<ListBudgetIdsWithReceiptsUsecase>(),
     ),
   );
   sl.registerFactory<ChatAssistantViewModel>(

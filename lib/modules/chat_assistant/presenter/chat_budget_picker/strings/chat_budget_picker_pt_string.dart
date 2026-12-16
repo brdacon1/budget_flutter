@@ -17,4 +17,12 @@ class ChatBudgetPickerStrings {
 
   static String get empty =>
       _isPt ? 'Nenhum orçamento encontrado' : 'No budgets found';
+  static String get emptyWithReceipts =>
+      _isPt
+          ? 'Nenhum orçamento com recibo neste mês.'
+          : 'No budgets with receipts this month.';
+  static String get loadError =>
+      _isPt
+          ? 'Não foi possível carregar os recibos.'
+          : 'Could not load receipts.';
 }
