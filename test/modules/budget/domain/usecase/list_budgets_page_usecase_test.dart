@@ -33,6 +33,19 @@ class _Repo extends ChangeNotifier implements BudgetRepository {
   }
 
   @override
+  Future<Result<List<CustomerInfo>>> fetchBudgetsByMonthRange(
+    String startId,
+    String endId,
+  ) async => Result.ok([
+    CustomerInfo()
+      ..id = startId
+      ..status = 'PENDENTE',
+    CustomerInfo()
+      ..id = endId
+      ..status = 'APROVADO',
+  ]);
+
+  @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -76,5 +89,23 @@ void main() {
 
     expect(second.items.length, 5);
     expect(second.hasMore, isFalse);
+  });
+
+  test('com mês, consulta só o período e filtra o status', () async {
+    final repo = _Repo(100);
+    final uc = ListBudgetsPageUsecase(repo, ListBudgetsUsecase(repo));
+    final filter = BudgetFilter(
+      status: BudgetStatus.aprovado,
+      from: DateTime(2026, 12),
+      to: DateTime(2026, 12, 31),
+    );
+
+    final page = (await uc(filter) as Ok).value;
+
+    expect(page.items.map((b) => b.id), [
+      '${DateTime(2027).millisecondsSinceEpoch - 1}',
+    ]);
+    expect(page.hasMore, isFalse);
+    expect(repo.reads, 0);
   });
 }

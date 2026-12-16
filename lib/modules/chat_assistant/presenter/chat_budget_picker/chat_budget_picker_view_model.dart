@@ -8,9 +8,8 @@ import 'package:oflite/modules/budget/domain/usecase/list_budgets_page_usecase.d
 import 'package:oflite/modules/core/convert_coin/domain/repository/convert_coin_repository.dart';
 import 'package:oflite/shared/design_pattern/result.dart';
 
-/// Modal de seleção de orçamento do chat: filtro por status + busca por
-/// cliente. A leitura é paginada (por cursor) no
-/// [ListBudgetsPageUsecase]; a próxima página vem ao rolar a lista.
+/// Modal de seleção de orçamento do chat: filtros por status e mês + busca
+/// por cliente. Abre sempre em "Todos" no mês vigente.
 class ChatBudgetPickerViewModel extends ChangeNotifier {
   final ListBudgetsPageUsecase _listBudgets;
   final ConvertCoinRepository _coin;
@@ -24,6 +23,15 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
 
   BudgetStatus? _status;
   BudgetStatus? get status => _status;
+
+  DateTime _month = _currentMonth();
+  DateTime get month => _month;
+  bool get canGoNextMonth => _month.isBefore(_currentMonth());
+
+  static DateTime _currentMonth() {
+    final now = DateTime.now();
+    return DateTime(now.year, now.month);
+  }
 
   String _query = '';
   bool _loading = true;
@@ -50,6 +58,24 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
     _load();
   }
 
+  void previousMonth() => _changeMonth(-1);
+
+  void nextMonth() {
+    if (canGoNextMonth) _changeMonth(1);
+  }
+
+  void _changeMonth(int delta) {
+    _month = DateTime(_month.year, _month.month + delta);
+    _load();
+  }
+
+  BudgetFilter get _filter => BudgetFilter(
+    status: _status,
+    clientName: _query,
+    from: _month,
+    to: DateTime(_month.year, _month.month + 1, 0),
+  );
+
   void search(String query) {
     _query = query;
     _debounce?.cancel();
@@ -64,7 +90,7 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
     _loading = true;
     _loadingMore = false;
     notifyListeners();
-    final filter = BudgetFilter(status: _status, clientName: _query);
+    final filter = _filter;
     var items = <CustomerInfo>[];
     String? cursor;
     var hasMore = false;
@@ -95,10 +121,7 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
     final request = _requestId;
     _loadingMore = true;
     notifyListeners();
-    final result = await _listBudgets(
-      BudgetFilter(status: _status, clientName: _query),
-      cursor: _cursor,
-    );
+    final result = await _listBudgets(_filter, cursor: _cursor);
     if (_disposed || request != _requestId) return;
     if (result case Ok(:final value)) {
       _budgets = [..._budgets, ...value.items];

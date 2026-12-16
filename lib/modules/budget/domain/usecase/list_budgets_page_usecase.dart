@@ -11,8 +11,8 @@ import 'package:oflite/shared/design_pattern/result.dart';
 ///   vez, e filtra o status em memória (sem índice composto). Se uma página
 ///   não traz nenhum orçamento do status, lê a próxima, até [maxReadsPerCall]
 ///   leituras por chamada — `hasMore` continua true e quem chama pede mais.
-/// - Com nome do cliente: busca por prefixo (limitada a 100 no banco) via
-///   [ListBudgetsUsecase], numa página só.
+/// - Com período ou nome do cliente: consulta via [ListBudgetsUsecase], numa
+///   página só.
 ///
 /// Não usa nem altera o cache paginado da lista principal de orçamentos.
 class ListBudgetsPageUsecase {
@@ -25,7 +25,9 @@ class ListBudgetsPageUsecase {
   static const maxReadsPerCall = 5;
 
   Future<Result<BudgetPage>> call(BudgetFilter filter, {String? cursor}) async {
-    if ((filter.clientName ?? '').trim().isNotEmpty) {
+    if (filter.from != null ||
+        filter.to != null ||
+        (filter.clientName ?? '').trim().isNotEmpty) {
       if (cursor != null) {
         return const Result.ok(
           BudgetPage(items: [], cursor: null, hasMore: false),
