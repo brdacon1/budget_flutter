@@ -39,7 +39,7 @@ class HomeStrings {
   static String get saveComments =>
       _isPt ? 'Cadastrar comentários' : 'Saved comments';
   static String get receiptList => _isPt ? 'Lista de recibos' : 'Receipt list';
-  static String get budgetList => _isPt ? 'Lista de orçamentos' : 'Budget list';
+  static String get budgetList => _isPt ? 'Meus orçamentos' : 'My budgets';
   static String get reports => _isPt ? 'Relatórios' : 'Reports';
   static String get registerItems => _isPt ? 'Cadastrar itens' : 'Add items';
   static String get quickOverview => _isPt ? 'Visão geral' : 'Quick overview';

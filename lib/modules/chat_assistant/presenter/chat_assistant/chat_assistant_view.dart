@@ -301,7 +301,13 @@ class _ChatAssistantViewState extends State<ChatAssistantView> {
   Future<void> _openBudgetItems() async {
     final budget = _vm.draftBudget;
     if (budget == null) return;
-    await _push(BudgetListItemsView(item: budget, openAddWhenEmpty: true));
+    await _push(
+      BudgetListItemsView(
+        item: budget,
+        openAddWhenEmpty: true,
+        showDoneButton: true,
+      ),
+    );
     // Ao voltar, os itens já foram salvos: segue para os comentários.
     await _vm.goToCommentsAfterProductEdit();
   }
