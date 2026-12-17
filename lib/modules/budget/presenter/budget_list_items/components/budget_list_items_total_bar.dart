@@ -9,7 +9,11 @@ class BudgetListItemsTotalBar extends StatelessWidget {
     required this.total,
     required this.products,
     required this.services,
+    this.safeBottom = true,
   });
+
+  /// `false` quando algo abaixo da barra já cuida do home indicator.
+  final bool safeBottom;
 
   /// Valores já formatados em moeda.
   final String total;
@@ -54,6 +58,7 @@ class BudgetListItemsTotalBar extends StatelessWidget {
       // Dentro da tab bar o padding inferior já foi consumido (fica 0).
       child: SafeArea(
         top: false,
+        bottom: safeBottom,
         child: Row(
           children: [
             Expanded(

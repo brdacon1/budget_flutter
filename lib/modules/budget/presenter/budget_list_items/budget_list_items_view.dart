@@ -22,6 +22,7 @@ import 'package:oflite/shared/common/widgets/modals/confirm_bottom_modal_widget.
 import 'budget_list_items_view_model.dart';
 import 'components/budget_list_items_card.dart';
 import 'components/budget_list_items_category_filter.dart';
+import 'components/budget_list_items_done_bar.dart';
 import 'components/budget_list_items_total_bar.dart';
 
 class BudgetListItemsView extends StatefulWidget {
@@ -31,10 +32,15 @@ class BudgetListItemsView extends StatefulWidget {
     super.key,
     required this.item,
     this.openAddWhenEmpty = false,
+    this.showDoneButton = false,
   });
 
   /// Fluxo do chat: com a lista vazia, já abre o modal de inserir item.
   final bool openAddWhenEmpty;
+
+  /// Aberta fora da tab do orçamento (chat): sem seta de voltar, com o botão
+  /// "Pronto" abaixo da barra de totais.
+  final bool showDoneButton;
 
   @override
   State<BudgetListItemsView> createState() => _BudgetListItemsView();
@@ -219,7 +225,8 @@ class _BudgetListItemsView extends State<BudgetListItemsView> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AppHeaderSecondTitle(
-          showBack: !AppDetailPane.hidesBackOf(context),
+          showBack:
+              !widget.showDoneButton && !AppDetailPane.hidesBackOf(context),
           titlePage: 'Itens do orçamento',
           secondTitle: count == 1 ? '1 item' : '$count itens',
           onBack: () => Navigator.pop(context, true),
@@ -373,10 +380,20 @@ class _BudgetListItemsView extends State<BudgetListItemsView> {
             child: SafeArea(bottom: false, child: _buildList()),
           ),
           floatingActionButton: _buildFab(),
-          bottomNavigationBar: BudgetListItemsTotalBar(
-            total: money.convertFromDouble(_viewModel.totalBudget),
-            products: money.convertFromDouble(_viewModel.totalProducts),
-            services: money.convertFromDouble(_viewModel.totalServices),
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              BudgetListItemsTotalBar(
+                total: money.convertFromDouble(_viewModel.totalBudget),
+                products: money.convertFromDouble(_viewModel.totalProducts),
+                services: money.convertFromDouble(_viewModel.totalServices),
+                safeBottom: !widget.showDoneButton,
+              ),
+              if (widget.showDoneButton)
+                BudgetListItemsDoneBar(
+                  onDone: () => Navigator.pop(context, true),
+                ),
+            ],
           ),
         );
       },
