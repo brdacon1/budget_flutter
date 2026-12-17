@@ -13,7 +13,14 @@ import 'package:oflite/shared/common/constants/colors.dart';
 /// Ocupa sempre 83% da tela, com ou sem teclado aberto. Fecha devolvendo o
 /// id do orçamento tocado, ou `null` se o usuário sair sem escolher.
 class ChatBudgetPickerView extends StatefulWidget {
-  const ChatBudgetPickerView({super.key, this.initialQuery = ''});
+  const ChatBudgetPickerView({
+    super.key,
+    this.initialQuery = '',
+    this.onlyWithReceipts = false,
+  });
+
+  /// Mostra só os orçamentos que têm recibo (compartilhar recibo).
+  final bool onlyWithReceipts;
 
   /// Busca inicial (ex.: nome do cliente digitado no chat).
   final String initialQuery;
@@ -21,10 +28,15 @@ class ChatBudgetPickerView extends StatefulWidget {
   static Future<String?> show(
     BuildContext context, {
     String initialQuery = '',
+    bool onlyWithReceipts = false,
   }) {
     return showAppModal<String>(
       context,
-      builder: (_) => ChatBudgetPickerView(initialQuery: initialQuery),
+      builder:
+          (_) => ChatBudgetPickerView(
+            initialQuery: initialQuery,
+            onlyWithReceipts: onlyWithReceipts,
+          ),
     );
   }
 
@@ -40,7 +52,7 @@ class _ChatBudgetPickerViewState extends State<ChatBudgetPickerView> {
   void initState() {
     super.initState();
     _scroll.addListener(_onScroll);
-    _vm.init(widget.initialQuery);
+    _vm.init(widget.initialQuery, widget.onlyWithReceipts);
   }
 
   @override
@@ -105,7 +117,12 @@ class _ChatBudgetPickerViewState extends State<ChatBudgetPickerView> {
     if (_vm.budgets.isEmpty) {
       return Center(
         child: Text(
-          ChatBudgetPickerStrings.empty,
+          _vm.hasError
+              ? ChatBudgetPickerStrings.loadError
+              : _vm.onlyWithReceipts
+              ? ChatBudgetPickerStrings.emptyWithReceipts
+              : ChatBudgetPickerStrings.empty,
+          textAlign: TextAlign.center,
           style: const TextStyle(color: mutedTextColor),
         ),
       );

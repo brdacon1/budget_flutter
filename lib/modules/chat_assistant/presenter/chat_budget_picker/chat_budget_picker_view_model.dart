@@ -6,6 +6,7 @@ import 'package:oflite/modules/budget/domain/entity/budget_filter.dart';
 import 'package:oflite/modules/budget/domain/entity/budget_status.dart';
 import 'package:oflite/modules/budget/domain/usecase/list_budgets_page_usecase.dart';
 import 'package:oflite/modules/core/convert_coin/domain/repository/convert_coin_repository.dart';
+import 'package:oflite/modules/receipt/domain/usecase/list_budget_ids_with_receipts_usecase.dart';
 import 'package:oflite/shared/design_pattern/result.dart';
 
 /// Modal de seleção de orçamento do chat: filtros por status e mês + busca
@@ -14,7 +15,28 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
   final ListBudgetsPageUsecase _listBudgets;
   final ConvertCoinRepository _coin;
 
-  ChatBudgetPickerViewModel(this._listBudgets, this._coin);
+  final ListBudgetIdsWithReceiptsUsecase _idsWithReceipts;
+
+  ChatBudgetPickerViewModel(
+    this._listBudgets,
+    this._coin,
+    this._idsWithReceipts,
+  );
+
+  /// `null` = sem filtro; senão, só estes orçamentos aparecem.
+  Set<String>? _allowedIds;
+  bool _idsLoaded = false;
+  bool _onlyWithReceipts = false;
+  bool get onlyWithReceipts => _onlyWithReceipts;
+
+  bool _hasError = false;
+  bool get hasError => _hasError;
+
+  List<CustomerInfo> _visible(List<CustomerInfo> items) {
+    final ids = _allowedIds;
+    if (ids == null) return items;
+    return items.where((b) => ids.contains(b.id)).toList();
+  }
 
   static const _searchDebounce = Duration(milliseconds: 300);
 
@@ -47,9 +69,22 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
   int _requestId = 0;
   bool _disposed = false;
 
-  Future<void> init([String query = '']) {
+  Future<void> init([String query = '', bool onlyWithReceipts = false]) async {
     _query = query;
-    return _load();
+    _onlyWithReceipts = onlyWithReceipts;
+    if (onlyWithReceipts) {
+      final result = await _idsWithReceipts();
+      if (_disposed) return;
+      _idsLoaded = true;
+      switch (result) {
+        case Ok(:final value):
+          _allowedIds = value;
+        case Error():
+          _allowedIds = const {};
+          _hasError = true;
+      }
+    }
+    await _load();
   }
 
   void selectStatus(BudgetStatus? status) {
@@ -86,6 +121,16 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
       _coin.convertFromDouble(b.totalValue ?? 0);
 
   Future<void> _load() async {
+    // Filtro trocado antes de os recibos chegarem: o `init` carrega depois.
+    if (_onlyWithReceipts && !_idsLoaded) return;
+    // Nenhum orçamento com recibo (ou falha): nada a paginar.
+    if (_allowedIds?.isEmpty ?? false) {
+      _budgets = const [];
+      _hasMore = false;
+      _loading = false;
+      notifyListeners();
+      return;
+    }
     final request = ++_requestId;
     _loading = true;
     _loadingMore = false;
@@ -101,7 +146,7 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
       // Ignora respostas de buscas antigas ou após o modal fechar.
       if (_disposed || request != _requestId) return;
       if (result case Ok(:final value)) {
-        items = [...items, ...value.items];
+        items = [...items, ..._visible(value.items)];
         cursor = value.cursor;
         hasMore = value.hasMore;
       } else {
@@ -124,7 +169,7 @@ class ChatBudgetPickerViewModel extends ChangeNotifier {
     final result = await _listBudgets(_filter, cursor: _cursor);
     if (_disposed || request != _requestId) return;
     if (result case Ok(:final value)) {
-      _budgets = [..._budgets, ...value.items];
+      _budgets = [..._budgets, ..._visible(value.items)];
       _cursor = value.cursor;
       _hasMore = value.hasMore;
     } else {

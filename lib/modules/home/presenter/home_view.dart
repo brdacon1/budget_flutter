@@ -29,6 +29,7 @@ class HomeView extends StatefulWidget {
     this.onOpenChat,
     this.onCreateBudget,
     this.onShareBudgets,
+    this.onShareReceipt,
     this.onOpenBudgets,
     this.onOpenReports,
     this.onCreateReceipt,
@@ -51,6 +52,7 @@ class HomeView extends StatefulWidget {
 
   /// `null` esconde o atalho (ainda não há orçamento para compartilhar).
   final VoidCallback? onShareBudgets;
+  final VoidCallback? onShareReceipt;
   final VoidCallback? onOpenBudgets;
   final VoidCallback? onOpenReports;
   final VoidCallback? onCreateReceipt;
@@ -114,7 +116,6 @@ class _HomeView extends State<HomeView> {
         ),
         gap,
         HomeHeroCard(summary: vm.summary, month: vm.month),
-        gap,
         HomeQuickActions(
           createBudgetIcon: widget.chatIcon,
           budgetListIcon: widget.budgetsIcon,
@@ -122,6 +123,7 @@ class _HomeView extends State<HomeView> {
           registerItemsIcon: Icons.sell_outlined,
           onCreateBudget: onCreate,
           onShareBudgets: widget.onShareBudgets,
+          onShareReceipt: widget.onShareReceipt,
           onOpenBudgets: widget.onOpenBudgets ?? noop,
           onOpenReports: widget.onOpenReports ?? noop,
           onCreateReceipt: widget.onCreateReceipt ?? noop,
@@ -196,6 +198,7 @@ class _HomeView extends State<HomeView> {
                           registerItemsIcon: Icons.sell_outlined,
                           onCreateBudget: onCreate,
                           onShareBudgets: widget.onShareBudgets,
+          onShareReceipt: widget.onShareReceipt,
                           onOpenBudgets: widget.onOpenBudgets ?? noop,
                           onOpenReports: widget.onOpenReports ?? noop,
                           onCreateReceipt: widget.onCreateReceipt ?? noop,

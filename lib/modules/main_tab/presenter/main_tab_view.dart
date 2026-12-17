@@ -1,3 +1,5 @@
+import 'package:oflite/modules/pdf/presenter/pdf_receipt/presenter/pdf_receipt_view.dart';
+import 'package:oflite/modules/receipt/presenter/receipt_picker/receipt_picker_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:oflite/injection.dart';
 import 'package:oflite/modules/budget/presenter/budget_list/budget_list_view.dart';
@@ -186,6 +188,20 @@ class _MainTabView extends State<MainTabView> {
     await _push(const PdfBudgetView());
   }
 
+  /// Modal de orçamentos → modal de recibos dele → PDF do recibo.
+  Future<void> _shareReceipt() async {
+    final id = await ChatBudgetPickerView.show(
+      context,
+      onlyWithReceipts: true,
+    );
+    if (id == null || !mounted) return;
+    final budget = await _viewModel.budgetById(id);
+    if (budget == null || !mounted) return;
+    final receipt = await ReceiptPickerView.show(context, budgetId: id);
+    if (receipt == null || !mounted) return;
+    await _push(PdfReceiptView(item: budget, receipt: receipt));
+  }
+
   /// Lista de comentários cadastrados (mesmo acesso do chat).
   Future<void> _openCommentLibrary() => _push(
     _viewModel.canUseCommentLibrary
@@ -223,6 +239,7 @@ class _MainTabView extends State<MainTabView> {
             onCreateBudget:
                 () => _push(const ChatAssistantView(startBudget: true)),
             onShareBudgets: _viewModel.anyBudget ? _shareBudgets : null,
+            onShareReceipt: _viewModel.anyBudget ? _shareReceipt : null,
             onOpenBudgets:
                 () => _push(const HomeSubPage(child: BudgetListView())),
             onCreateReceipt: _createReceipt,
